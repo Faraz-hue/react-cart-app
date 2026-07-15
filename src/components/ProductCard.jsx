@@ -1,11 +1,13 @@
-import { Link } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "../features/cart/cartSlice";
 
 function ProductCard({ product }) {
     const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const location = useLocation();
 
-    // Helper to generate star icons based on rating
+    const { user, isAuthenticated } = useSelector((state) => state.auth);
     const renderStars = (rate) => {
         const stars = [];
         const fullStars = Math.floor(rate);
@@ -21,6 +23,16 @@ function ProductCard({ product }) {
             }
         }
         return stars;
+    };
+
+    const handleAddToCart = () => {
+        if (!isAuthenticated || !user?.isVerified) {
+            navigate("/login", {
+                state: { from: location, action: "buy" }
+            });
+        } else {
+            dispatch(addToCart(product));
+        }
     };
 
     return (
@@ -62,7 +74,7 @@ function ProductCard({ product }) {
 
                     <button
                         className="btn btn-primary cart-btn"
-                        onClick={() => dispatch(addToCart(product))}
+                        onClick={handleAddToCart}
                     >
                         <i className="fa-solid fa-cart-plus"></i> Add
                     </button>

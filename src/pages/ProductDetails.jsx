@@ -1,12 +1,15 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { addToCart } from "../features/cart/cartSlice";
 
 function ProductDetails() {
     const { id } = useParams();
     const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const location = useLocation();
 
     const { products } = useSelector((state) => state.products);
+    const { user, isAuthenticated } = useSelector((state) => state.auth);
     const product = products.find((item) => item.id === Number(id));
 
     if (!product) {
@@ -37,6 +40,17 @@ function ProductDetails() {
             }
         }
         return stars;
+    };
+
+    const handleAddToCart = () => {
+        if (!isAuthenticated || !user?.isVerified) {
+            navigate("/login", {
+                state: { from: location, action: "buy" }
+            });
+        } else {
+            dispatch(addToCart(product));
+            alert(`${product.title} added to cart!`);
+        }
     };
 
     return (
@@ -91,10 +105,7 @@ function ProductDetails() {
 
                     <button
                         className="btn btn-primary details-cart-btn"
-                        onClick={() => {
-                            dispatch(addToCart(product));
-                            alert(`${product.title} added to cart!`);
-                        }}
+                        onClick={handleAddToCart}
                     >
                         <i className="fa-solid fa-cart-plus"></i> Add to Shopping Cart
                     </button>

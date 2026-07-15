@@ -1,11 +1,15 @@
 import { useSelector, useDispatch } from "react-redux";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import CartItem from "../components/CartItem";
 import { clearCart } from "../features/cart/cartSlice";
 
 function Cart() {
     const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const location = useLocation();
+
     const cartItems = useSelector((state) => state.cart.cartItems);
+    const { user, isAuthenticated } = useSelector((state) => state.auth);
 
     const subtotal = cartItems.reduce(
         (sum, item) => sum + item.price * item.quantity,
@@ -16,6 +20,17 @@ function Cart() {
     const shippingFee = subtotal > 100 || subtotal === 0 ? 0 : 9.99;
     const estTax = subtotal * 0.08; // 8% estimated tax
     const totalOrder = subtotal + shippingFee + estTax;
+
+    const handleCheckout = () => {
+        if (!isAuthenticated || !user?.isVerified) {
+            navigate("/login", {
+                state: { from: location, action: "pay" }
+            });
+        } else {
+            alert(`Payment of $${totalOrder.toFixed(2)} completed successfully! Verified user: ${user.name}`);
+            dispatch(clearCart());
+        }
+    };
 
     return (
         <div className="cart-page-container">
@@ -99,7 +114,7 @@ function Cart() {
 
                             <button
                                 className="checkout-btn"
-                                onClick={() => alert("Checkout initiated! Security payment processing demo.")}
+                                onClick={handleCheckout}
                             >
                                 <i className="fa-solid fa-credit-card"></i> Proceed to Checkout
                             </button>

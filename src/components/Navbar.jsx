@@ -1,13 +1,20 @@
 import { Link } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { useTheme } from "../context/ThemeContext";
+import { logout } from "../features/auth/authSlice";
 
 function Navbar() {
+    const dispatch = useDispatch();
     const cartItems = useSelector((state) => state.cart.cartItems);
+    const { user, isAuthenticated } = useSelector((state) => state.auth);
     const { darkMode, toggleTheme } = useTheme();
 
     // Calculate total quantity of items in the cart
     const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+    const handleLogout = () => {
+        dispatch(logout());
+    };
 
     return (
         <header className="navbar-header">
@@ -34,6 +41,29 @@ function Navbar() {
                         </div>
                         <span>Cart</span>
                     </Link>
+
+                    {isAuthenticated && user?.isVerified ? (
+                        <div className="user-profile-menu">
+                            <div className="user-profile-info" title={`${user.name} (${user.email})`}>
+                                <div className="user-avatar">{user.name.charAt(0).toUpperCase()}</div>
+                                <span className="user-name">{user.name}</span>
+                                <i className="fa-solid fa-circle-check profile-verified-badge" title="Verified Account"></i>
+                            </div>
+                            <button
+                                className="logout-btn"
+                                onClick={handleLogout}
+                                aria-label="Log out"
+                                title="Sign Out"
+                            >
+                                <i className="fa-solid fa-arrow-right-from-bracket"></i>
+                            </button>
+                        </div>
+                    ) : (
+                        <Link to="/login" className="nav-link-login-btn">
+                            <i className="fa-solid fa-circle-user"></i>
+                            <span>Sign In</span>
+                        </Link>
+                    )}
 
                     <button
                         className="theme-toggle-btn"
