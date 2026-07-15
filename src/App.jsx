@@ -1,14 +1,31 @@
-import { useReducer } from "react";
+import { Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Home from "./pages/Home";
+import Cart from "./pages/Cart";
+import ProductDetails from "./pages/ProductDetails";
+import { useTheme } from "./context/ThemeContext";
 
 function App() {
-  const [state, dispatch] = useReducer(reducer, 0);
-  function reducer() { }
+  const { darkMode } = useTheme();
+
   return (
-    <div>
-      <div>Use Reducer:{state}</div>
-      <input type="text"
-        value={state}
-        onChange={(e) => e.target.value} />
+    <div className={`app-container ${darkMode ? "dark-theme" : "light-theme"}`}>
+      <Navbar />
+      <main className="main-content">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/product/:id" element={<ProductDetails />} />
+        </Routes>
+      </main>
+      <footer className="footer">
+        <div className="footer-content">
+          <p>&copy; {new Date().getFullYear()} E-Shop. Crafted for premium user experience.</p>
+          <div className="footer-links">
+            <span>Privacy Policy</span> • <span>Terms of Service</span> • <span>Support</span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
